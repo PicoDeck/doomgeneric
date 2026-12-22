@@ -1085,6 +1085,14 @@ static void D_Endoom(void)
 	exit(0);
 }
 
+// G_CheckDemoStatus as an exit function. It returns a boolean, so it must not
+// be cast to atexit_func_t: WebAssembly traps on a call through a function
+// pointer of the wrong type, which crashed the browser build on Quit Game.
+static void D_CheckDemoStatusAtExit(void)
+{
+    G_CheckDemoStatus();
+}
+
 #if ORIGCODE
 // Load dehacked patches needed for certain IWADs.
 static void LoadIwadDeh(void)
@@ -1510,7 +1518,7 @@ void D_DoomMain (void)
         printf("Playing demo %s.\n", file);
     }
 
-    I_AtExit((atexit_func_t) G_CheckDemoStatus, true);
+    I_AtExit(D_CheckDemoStatusAtExit, true);
 
     // Generate the WAD hash table.  Speed things up a bit.
     W_GenerateHashTable();
